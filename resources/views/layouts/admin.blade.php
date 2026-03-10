@@ -8,6 +8,42 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Fade-in animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 200px; } }
+
+        .content-wrapper .container-fluid > * { animation: fadeIn 0.35s ease-out both; }
+        .content-wrapper .container-fluid > *:nth-child(1) { animation-delay: 0.02s; }
+        .content-wrapper .container-fluid > *:nth-child(2) { animation-delay: 0.06s; }
+        .content-wrapper .container-fluid > *:nth-child(3) { animation-delay: 0.10s; }
+        .content-wrapper .container-fluid > *:nth-child(4) { animation-delay: 0.14s; }
+        .content-wrapper .container-fluid > *:nth-child(5) { animation-delay: 0.18s; }
+
+        /* Card hover effects */
+        .card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.12) !important; }
+        .small-box { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .small-box:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important; }
+
+        /* Sidebar nav smooth transitions */
+        .nav-sidebar .nav-link { transition: all 0.2s ease; }
+        .nav-sidebar .nav-link:hover { padding-left: 1.2rem; }
+
+        /* Button press effect */
+        .btn { transition: all 0.15s ease; }
+        .btn:active { transform: scale(0.97); }
+
+        /* Flash messages */
+        .alert { animation: slideDown 0.3s ease-out both; }
+
+        /* Table row hover */
+        .table-hover tbody tr { transition: background-color 0.15s ease; }
+
+        /* Content header fade */
+        .content-header { animation: fadeIn 0.3s ease-out both; }
+    </style>
 </head>
 <body class="hold-transition sidebar-mini">
 <div class="wrapper">
@@ -44,6 +80,8 @@
                     <li class="nav-item"><a href="{{ route('admin.products.index') }}" class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}"><i class="nav-icon fas fa-box"></i><p>Products</p></a></li>
                     <li class="nav-header">USERS</li>
                     <li class="nav-item"><a href="{{ route('admin.customers.index') }}" class="nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}"><i class="nav-icon fas fa-users"></i><p>Customers</p></a></li>
+                    <li class="nav-header">INTEGRATIONS</li>
+                    <li class="nav-item"><a href="{{ route('admin.pterodactyl.settings') }}" class="nav-link {{ request()->routeIs('admin.pterodactyl.*') ? 'active' : '' }}"><i class="nav-icon fas fa-dragon"></i><p>Pterodactyl</p></a></li>
                 </ul>
             </nav>
         </div>

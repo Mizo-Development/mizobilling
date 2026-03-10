@@ -7,8 +7,10 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Order;
 use App\Models\Service;
+use App\Services\PterodactylService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class OrderController extends Controller
 {
@@ -29,8 +31,9 @@ class OrderController extends Controller
         $action = $request->input('action');
 
         if ($action === 'provision') {
-            DB::transaction(function () use ($order) {
-                // Create service
+            $service = null;
+
+            DB::transaction(function () use ($order, &$service) {
                 $service = Service::create([
                     'user_id' => $order->user_id,
                     'product_id' => $order->product_id,
@@ -40,7 +43,6 @@ class OrderController extends Controller
                     'next_due_date' => now()->addMonth(),
                 ]);
 
-                // Create invoice
                 $subtotal = $order->amount + $order->setup_fee;
                 $invoice = Invoice::create([
                     'invoice_number' => Invoice::nextInvoiceNumber(),
@@ -54,7 +56,6 @@ class OrderController extends Controller
                     'total' => $subtotal,
                 ]);
 
-                // Line items
                 InvoiceItem::create([
                     'invoice_id' => $invoice->id,
                     'description' => $order->product->name . ' - ' . ucfirst(str_replace('_', ' ', $order->billing_cycle)),
@@ -75,6 +76,27 @@ class OrderController extends Controller
 
                 $order->update(['status' => 'active']);
             });
+
+            // Provision on Pterodactyl if enabled and product has egg configured
+            if ($service && PterodactylService::isEnabled() && $order->product->pterodactyl_egg_id) {
+                try {
+                    $ptero = new PterodactylService();
+                    $user = $order->user;
+                    $nameParts = explode(' ', $user->name, 2);
+                    $pteroUserId = $ptero->findOrCreateUser(
+                        $user->email,
+                        strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $user->name)) . $user->id,
+                        $nameParts[0],
+                        $nameParts[1] ?? $nameParts[0]
+                    );
+                    $ptero->createServer($service, $order->product, $pteroUserId);
+                } catch (\Exception $e) {
+                    Log::error("Pterodactyl provisioning failed for service #{$service->id}: " . $e->getMessage());
+                    return redirect()->route('admin.orders.index')
+                        ->with('success', 'Order provisioned (service & invoice created).')
+                        ->with('error', 'Pterodactyl server creation failed: ' . $e->getMessage());
+                }
+            }
 
             return redirect()->route('admin.orders.index')->with('success', 'Order provisioned — service & invoice created.');
         }

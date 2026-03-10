@@ -53,6 +53,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/invoices/{invoice}/payment', [\App\Http\Controllers\Admin\InvoiceController::class, 'recordPayment'])->name('invoices.payment');
 
     Route::get('/payments', [\App\Http\Controllers\Admin\PaymentController::class, 'index'])->name('payments.index');
+
+    // Pterodactyl
+    Route::get('/pterodactyl', [\App\Http\Controllers\Admin\PterodactylController::class, 'settings'])->name('pterodactyl.settings');
+    Route::get('/pterodactyl/test', [\App\Http\Controllers\Admin\PterodactylController::class, 'testConnection'])->name('pterodactyl.test');
+    Route::get('/pterodactyl/eggs/{nest}', [\App\Http\Controllers\Admin\PterodactylController::class, 'eggs'])->name('pterodactyl.eggs');
 });
 
 require __DIR__.'/auth.php';

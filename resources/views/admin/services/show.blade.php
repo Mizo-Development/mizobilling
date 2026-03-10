@@ -51,6 +51,40 @@
                     @endif
                 </div>
             </div>
+
+            @if($service->pterodactyl_server_id)
+            <div class="card card-outline card-primary">
+                <div class="card-header"><h3 class="card-title"><i class="fas fa-dragon mr-1"></i> Pterodactyl Server</h3></div>
+                <div class="card-body">
+                    <table class="table table-sm table-bordered">
+                        <tr><th>Server ID</th><td>{{ $service->pterodactyl_server_id }}</td></tr>
+                        @if(isset($pteroServer['error']))
+                            <tr><td colspan="2" class="text-danger"><i class="fas fa-exclamation-triangle"></i> {{ $pteroServer['error'] }}</td></tr>
+                        @elseif($pteroServer)
+                            <tr><th>Identifier</th><td><code>{{ $pteroServer['identifier'] ?? '-' }}</code></td></tr>
+                            <tr><th>Name</th><td>{{ $pteroServer['name'] ?? '-' }}</td></tr>
+                            <tr><th>Status</th><td>
+                                @if(($pteroServer['suspended'] ?? false))
+                                    <span class="badge badge-danger">Suspended</span>
+                                @else
+                                    <span class="badge badge-success">Active</span>
+                                @endif
+                            </td></tr>
+                            @if(!empty($pteroServer['limits']))
+                                <tr><th>Memory</th><td>{{ $pteroServer['limits']['memory'] ?? 0 }} MB</td></tr>
+                                <tr><th>CPU</th><td>{{ $pteroServer['limits']['cpu'] ?? 0 }}%</td></tr>
+                                <tr><th>Disk</th><td>{{ $pteroServer['limits']['disk'] ?? 0 }} MB</td></tr>
+                            @endif
+                        @endif
+                    </table>
+                    @if(config('pterodactyl.url'))
+                        <a href="{{ config('pterodactyl.url') }}/admin/servers/view/{{ $service->pterodactyl_server_id }}" target="_blank" class="btn btn-sm btn-outline-primary mt-2">
+                            <i class="fas fa-external-link-alt mr-1"></i> View in Pterodactyl
+                        </a>
+                    @endif
+                </div>
+            </div>
+            @endif
         </div>
     </div>
 
