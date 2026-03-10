@@ -14,6 +14,13 @@ class ServiceController extends Controller
             ->latest()
             ->get();
 
-        return view('services', compact('services'));
+        $orders = $request->user()
+            ->orders()
+            ->with('product.category')
+            ->whereIn('status', ['pending', 'active'])
+            ->latest()
+            ->get();
+
+        return view('services', compact('services', 'orders'));
     }
 }
