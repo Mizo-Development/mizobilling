@@ -1,0 +1,60 @@
+<x-app-layout pageTitle="My Invoices">
+    <div class="mb-6">
+        <h2 class="text-2xl font-bold">My Invoices</h2>
+        <p class="text-sm text-gray-500 mt-1">{{ $invoices->count() }} invoices</p>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mb-6">
+        <a href="{{ route('invoices.index') }}" class="px-3 py-1.5 rounded-lg text-sm font-medium {{ !$status ? 'bg-blue-600 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}">
+            All ({{ $counts->sum() }})
+        </a>
+        @foreach(['sent','paid','overdue','draft','cancelled'] as $s)
+            <a href="{{ route('invoices.index', ['status' => $s]) }}" class="px-3 py-1.5 rounded-lg text-sm font-medium {{ $status === $s ? 'bg-blue-600 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}">
+                {{ ucfirst($s) }} ({{ $counts->get($s, 0) }})
+            </a>
+        @endforeach
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <table class="w-full">
+            <thead>
+                <tr class="border-b border-gray-100">
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Invoice</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Date</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Due</th>
+                    <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th class="text-right px-6 py-3 text-xs font-medium text-gray-500 uppercase">Amount</th>
+                    <th class="text-right px-6 py-3 text-xs font-medium text-gray-500 uppercase"></th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                @forelse($invoices as $inv)
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4"><a href="{{ route('invoices.show', $inv) }}" class="text-sm font-medium text-blue-600 hover:text-blue-700">{{ $inv->invoice_number }}</a></td>
+                        <td class="px-6 py-4 text-sm text-gray-600">{{ $inv->issue_date->format('M d, Y') }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-600">{{ $inv->due_date->format('M d, Y') }}</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2 py-0.5 text-xs rounded-full font-medium
+                                {{ $inv->status === 'paid' ? 'bg-green-50 text-green-700' : '' }}
+                                {{ $inv->status === 'sent' ? 'bg-blue-50 text-blue-700' : '' }}
+                                {{ $inv->status === 'overdue' ? 'bg-red-50 text-red-700' : '' }}
+                                {{ $inv->status === 'cancelled' ? 'bg-gray-100 text-gray-500' : '' }}
+                                {{ $inv->status === 'draft' ? 'bg-gray-100 text-gray-600' : '' }}">
+                                {{ ucfirst($inv->status) }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <div class="text-sm font-medium">${{ number_format($inv->total, 2) }}</div>
+                            @if($inv->amount_paid > 0 && $inv->amount_paid < $inv->total)
+                                <div class="text-xs text-gray-400">Paid: ${{ number_format($inv->amount_paid, 2) }}</div>
+                            @endif
+                        </td>
+                        <td class="px-6 py-4 text-right"><a href="{{ route('invoices.show', $inv) }}" class="text-sm text-blue-600">View →</a></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" class="px-6 py-12 text-center text-sm text-gray-400">No invoices found</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</x-app-layout>
