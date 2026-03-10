@@ -1,0 +1,17 @@
+{
+    "name": "Ocean Breeze",
+    "slug": "ocean-breeze",
+    "author": "MizoBilling",
+    "author_url": "https://github.com/MizoBilling",
+    "version": "1.0.0",
+    "description": "A calming blue-green theme with ocean-inspired tones",
+    "preview": {
+        "bg": "#0a1628",
+        "card": "#1a2d4a",
+        "nav": "#0f1f38",
+        "accent": "#38bdf8"
+    },
+    "hooks": {
+        "after-nav": "partials/announcement-bar.blade.php"
+    }
+}

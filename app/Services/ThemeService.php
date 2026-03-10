@@ -2,11 +2,30 @@
 
 namespace App\Services;
 
+use App\Models\CustomTheme;
 use App\Models\Setting;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\View;
 
 class ThemeService
 {
+    /**
+     * Return all available themes merged: built-in + file-discovered + DB.
+     */
     public static function all(): array
+    {
+        return array_merge(
+            static::builtIn(),
+            static::discoverFileThemes(),
+            static::dbThemes()
+        );
+    }
+
+    /**
+     * The 5 hardcoded built-in themes.
+     */
+    public static function builtIn(): array
     {
         return [
             'pterodactyl' => [
@@ -14,6 +33,7 @@ class ThemeService
                 'description' => 'Classic dark panel — blueish grays, cyan accents',
                 'preview' => ['bg' => '#131a20', 'card' => '#2d3a45', 'nav' => '#192029', 'accent' => '#0891b2'],
                 'overrides' => [],
+                'source' => 'built-in',
             ],
             'midnight' => [
                 'name' => 'Midnight',
@@ -36,6 +56,7 @@ class ThemeService
                     '--color-cyan-600' => '#7c3aed',
                     '--color-cyan-700' => '#6d28d9',
                 ],
+                'source' => 'built-in',
             ],
             'emerald' => [
                 'name' => 'Emerald',
@@ -58,6 +79,7 @@ class ThemeService
                     '--color-cyan-600' => '#059669',
                     '--color-cyan-700' => '#047857',
                 ],
+                'source' => 'built-in',
             ],
             'rose' => [
                 'name' => 'Rose',
@@ -80,6 +102,7 @@ class ThemeService
                     '--color-cyan-600' => '#e11d48',
                     '--color-cyan-700' => '#be123c',
                 ],
+                'source' => 'built-in',
             ],
             'slate' => [
                 'name' => 'Slate',
@@ -102,30 +125,204 @@ class ThemeService
                     '--color-cyan-600' => '#2563eb',
                     '--color-cyan-700' => '#1d4ed8',
                 ],
+                'source' => 'built-in',
             ],
         ];
     }
 
+    /**
+     * Scan the themes/ directory for file-based themes with theme.json.
+     */
+    public static function discoverFileThemes(): array
+    {
+        $themesDir = base_path('themes');
+        $themes = [];
+
+        if (!is_dir($themesDir)) {
+            return $themes;
+        }
+
+        foreach (File::directories($themesDir) as $dir) {
+            $jsonPath = $dir . '/theme.json';
+            if (!file_exists($jsonPath)) {
+                continue;
+            }
+
+            $meta = json_decode(file_get_contents($jsonPath), true);
+            if (!$meta || empty($meta['slug'])) {
+                continue;
+            }
+
+            $slug = $meta['slug'];
+            $themes[$slug] = [
+                'name' => $meta['name'] ?? $slug,
+                'description' => $meta['description'] ?? '',
+                'author' => $meta['author'] ?? null,
+                'author_url' => $meta['author_url'] ?? null,
+                'version' => $meta['version'] ?? '1.0.0',
+                'preview' => $meta['preview'] ?? ['bg' => '#131a20', 'card' => '#2d3a45', 'nav' => '#192029', 'accent' => '#0891b2'],
+                'hooks' => $meta['hooks'] ?? [],
+                'overrides' => [],
+                'source' => 'file',
+                'path' => $dir,
+            ];
+        }
+
+        return $themes;
+    }
+
+    /**
+     * Load themes stored in the custom_themes database table.
+     */
+    public static function dbThemes(): array
+    {
+        $themes = [];
+
+        try {
+            foreach (CustomTheme::all() as $theme) {
+                $themes[$theme->slug] = [
+                    'name' => $theme->name,
+                    'description' => $theme->description ?? '',
+                    'author' => $theme->author ?? null,
+                    'preview' => $theme->preview ?? ['bg' => '#131a20', 'card' => '#2d3a45', 'nav' => '#192029', 'accent' => '#0891b2'],
+                    'overrides' => [],
+                    'source' => 'database',
+                    'db_id' => $theme->id,
+                    'css_raw' => $theme->css ?? '',
+                ];
+            }
+        } catch (\Exception $e) {
+            // Table may not exist yet during migrations
+        }
+
+        return $themes;
+    }
+
+    /**
+     * Get the currently active theme slug.
+     */
     public static function active(): string
     {
         return Setting::get('theme', 'pterodactyl');
     }
 
+    /**
+     * Generate CSS for the active theme.
+     */
     public static function css(): string
     {
         $themes = static::all();
         $key = static::active();
         $theme = $themes[$key] ?? null;
 
-        if (!$theme || empty($theme['overrides'])) {
+        if (!$theme) {
             return '';
         }
 
-        $props = '';
-        foreach ($theme['overrides'] as $prop => $val) {
-            $props .= "{$prop}:{$val};";
+        // Built-in theme: generate CSS from overrides array
+        if (($theme['source'] ?? '') === 'built-in') {
+            if (empty($theme['overrides'])) {
+                return '';
+            }
+            $props = '';
+            foreach ($theme['overrides'] as $prop => $val) {
+                $props .= "{$prop}:{$val};";
+            }
+            return ":root{{$props}}";
         }
 
-        return ":root{{$props}}";
+        // File-based theme: read theme.css from disk
+        if (($theme['source'] ?? '') === 'file') {
+            $cssPath = ($theme['path'] ?? base_path("themes/{$key}")) . '/css/theme.css';
+            if (file_exists($cssPath)) {
+                return file_get_contents($cssPath);
+            }
+            return '';
+        }
+
+        // Database theme: return stored CSS
+        if (($theme['source'] ?? '') === 'database') {
+            return $theme['css_raw'] ?? '';
+        }
+
+        return '';
+    }
+
+    /**
+     * Prepend the active theme's views directory to the view finder.
+     */
+    public static function registerViews(): void
+    {
+        $activeTheme = static::active();
+        $allThemes = static::all();
+        $theme = $allThemes[$activeTheme] ?? null;
+
+        if (!$theme || ($theme['source'] ?? '') === 'database') {
+            return;
+        }
+
+        $themePath = base_path("themes/{$activeTheme}/views");
+        if (is_dir($themePath)) {
+            app('view')->getFinder()->prependLocation($themePath);
+        }
+    }
+
+    /**
+     * Register the active theme's components directory for Blade anonymous components.
+     */
+    public static function registerComponents(): void
+    {
+        $activeTheme = static::active();
+        $allThemes = static::all();
+        $theme = $allThemes[$activeTheme] ?? null;
+
+        if (!$theme || ($theme['source'] ?? '') === 'database') {
+            return;
+        }
+
+        $componentPath = base_path("themes/{$activeTheme}/components");
+        if (is_dir($componentPath)) {
+            Blade::anonymousComponentPath($componentPath, 'theme');
+        }
+    }
+
+    /**
+     * Render a named hook point from the active file theme's hooks config.
+     */
+    public static function renderHook(string $name): string
+    {
+        $activeTheme = static::active();
+        $allThemes = static::all();
+        $theme = $allThemes[$activeTheme] ?? null;
+
+        if (!$theme || ($theme['source'] ?? '') !== 'file') {
+            return '';
+        }
+
+        $hooks = $theme['hooks'] ?? [];
+        if (empty($hooks[$name])) {
+            return '';
+        }
+
+        $partial = $hooks[$name];
+        $viewPath = base_path("themes/{$activeTheme}/views/{$partial}");
+
+        if (!file_exists($viewPath)) {
+            return '';
+        }
+
+        try {
+            return View::file($viewPath)->render();
+        } catch (\Exception $e) {
+            return '';
+        }
+    }
+
+    /**
+     * Generate a URL for a theme's static asset.
+     */
+    public static function assetUrl(string $path): string
+    {
+        return url("theme-assets/{$path}");
     }
 }

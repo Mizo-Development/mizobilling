@@ -20,8 +20,10 @@
         @if($themeCss = \App\Services\ThemeService::css())
         <style>{!! $themeCss !!}</style>
         @endif
+        {!! \App\Services\ThemeService::renderHook('head') !!}
     </head>
     <body class="font-sans antialiased bg-gray-100 dark:bg-gray-950 text-gray-800 dark:text-gray-200">
+        {!! \App\Services\ThemeService::renderHook('body-start') !!}
         {{-- Loading Bar --}}
         <div id="loading-bar"></div>
 
@@ -52,5 +54,6 @@
             });
         })();
         </script>
+        {!! \App\Services\ThemeService::renderHook('body-end') !!}
     </body>
 </html>

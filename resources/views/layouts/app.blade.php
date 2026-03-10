@@ -20,8 +20,10 @@
     @if($themeCss = \App\Services\ThemeService::css())
     <style>{!! $themeCss !!}</style>
     @endif
+    {!! \App\Services\ThemeService::renderHook('head') !!}
 </head>
 <body class="font-sans antialiased bg-gray-100 dark:bg-gray-950 text-gray-800 dark:text-gray-200 min-h-screen">
+    {!! \App\Services\ThemeService::renderHook('body-start') !!}
     {{-- Loading Bar --}}
     <div id="loading-bar"></div>
 
@@ -90,6 +92,8 @@
     </div>
     @endif
 
+    {!! \App\Services\ThemeService::renderHook('after-nav') !!}
+
     {{-- Mobile Navigation --}}
     <div class="sm:hidden bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 px-4 py-2 flex items-center gap-2 overflow-x-auto">
         @auth
@@ -116,9 +120,12 @@
                 <ul class="list-disc list-inside">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
             </div>
         @endif
+        {!! \App\Services\ThemeService::renderHook('before-content') !!}
         {{ $slot }}
+        {!! \App\Services\ThemeService::renderHook('after-content') !!}
     </main>
 
+    {!! \App\Services\ThemeService::renderHook('before-footer') !!}
     {{-- Footer --}}
     <footer class="max-w-[1200px] mx-auto px-4 sm:px-6 pb-6">
         <p class="text-[11px] text-gray-400 dark:text-gray-500 text-center">&copy; {{ date('Y') }} {{ $companyName }}. Powered by MizoBilling.</p>
@@ -149,5 +156,6 @@ function toggleTheme() {
     });
 })();
 </script>
+{!! \App\Services\ThemeService::renderHook('body-end') !!}
 </body>
 </html>

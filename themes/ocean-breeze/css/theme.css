@@ -1,0 +1,68 @@
+/*
+ * Ocean Breeze Theme
+ * A calming blue-green color palette inspired by the ocean.
+ * Overrides the default gray and accent CSS variables.
+ */
+
+/* ── Color Palette ───────────────────────────────────── */
+:root {
+    /* Gray palette → deep ocean blues */
+    --color-gray-50:  #f0f7ff;
+    --color-gray-100: #dbeafe;
+    --color-gray-200: #b8d4f0;
+    --color-gray-300: #7ba8d4;
+    --color-gray-400: #4a7fb5;
+    --color-gray-500: #2e6499;
+    --color-gray-600: #1e4d7e;
+    --color-gray-700: #163a61;
+    --color-gray-800: #1a2d4a;
+    --color-gray-900: #0f1f38;
+    --color-gray-950: #0a1628;
+
+    /* Accent colors → sky blue */
+    --color-cyan-400: #7dd3fc;
+    --color-cyan-500: #38bdf8;
+    --color-cyan-600: #0ea5e9;
+    --color-cyan-700: #0284c7;
+}
+
+/* ── Custom Styles ───────────────────────────────────── */
+
+/* Rounded cards with subtle glow */
+.dark .page-content .bg-gray-700,
+.dark .page-content [class*="bg-gray-800"] {
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.04);
+}
+
+/* Gradient navigation background */
+.dark nav.shadow-md {
+    background: linear-gradient(135deg, #0f1f38 0%, #122848 50%, #0f1f38 100%) !important;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+}
+
+/* Subtle accent glow on active nav links */
+.dark nav a.bg-gray-800,
+.dark nav a[class*="text-white"][class*="bg-gray-800"] {
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.15);
+}
+
+/* Softer card transitions */
+.dark .page-content > div {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Custom scrollbar for ocean feel */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #0a1628;
+}
+::-webkit-scrollbar-thumb {
+    background: #1a2d4a;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #2e6499;
+}

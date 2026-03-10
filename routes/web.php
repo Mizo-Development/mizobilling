@@ -59,6 +59,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'update'])->name('settings.update');
 
+    // Theme CRUD
+    Route::get('/themes/create', [\App\Http\Controllers\Admin\SettingsController::class, 'createTheme'])->name('themes.create');
+    Route::post('/themes', [\App\Http\Controllers\Admin\SettingsController::class, 'storeTheme'])->name('themes.store');
+    Route::get('/themes/{theme}/edit', [\App\Http\Controllers\Admin\SettingsController::class, 'editTheme'])->name('themes.edit');
+    Route::put('/themes/{theme}', [\App\Http\Controllers\Admin\SettingsController::class, 'updateTheme'])->name('themes.update');
+    Route::delete('/themes/{theme}', [\App\Http\Controllers\Admin\SettingsController::class, 'destroyTheme'])->name('themes.destroy');
+
     // Extensions
     Route::get('/extensions', [\App\Http\Controllers\Admin\ExtensionController::class, 'index'])->name('extensions.index');
     Route::get('/extensions/{id}', [\App\Http\Controllers\Admin\ExtensionController::class, 'show'])->name('extensions.show');
