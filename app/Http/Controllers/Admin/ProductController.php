@@ -21,7 +21,9 @@ class ProductController extends Controller
     {
         $categories = Category::orderBy('sort_order')->get();
         $extensions = ExtensionManager::configured();
-        return view('admin.products.form', compact('categories', 'extensions'));
+        $extConfig = [];
+        $extData = [];
+        return view('admin.products.form', compact('categories', 'extensions', 'extConfig', 'extData'));
     }
 
     public function store(Request $request)
@@ -40,7 +42,17 @@ class ProductController extends Controller
     {
         $categories = Category::orderBy('sort_order')->get();
         $extensions = ExtensionManager::configured();
-        return view('admin.products.form', compact('product', 'categories', 'extensions'));
+
+        $extConfig = $product->extension_config ?? [];
+        $extData = [];
+        if ($product->extension) {
+            $ext = ExtensionManager::get($product->extension);
+            if ($ext) {
+                $extData = $ext->getProductConfigData($product);
+            }
+        }
+
+        return view('admin.products.form', compact('product', 'categories', 'extensions', 'extConfig', 'extData'));
     }
 
     public function update(Request $request, Product $product)
