@@ -121,6 +121,18 @@ class PterodactylExtension extends ServerExtension
 
         $environment = $config['environment'] ?? [];
 
+        // Auto-fill egg variable defaults if environment is empty
+        if (empty($environment)) {
+            $nestId = $config['nest_id'] ?? null;
+            if ($nestId) {
+                $eggData = $this->request('get', "/nests/{$nestId}/eggs/{$eggId}", ['include' => 'variables']);
+                foreach ($eggData['attributes']['relationships']['variables']['data'] ?? [] as $v) {
+                    $attrs = $v['attributes'];
+                    $environment[$attrs['env_variable']] = $attrs['default_value'] ?? '';
+                }
+            }
+        }
+
         $result = $this->request('post', '/servers', [
             'name' => $service->hostname ?: ($product->name . ' #' . $service->id),
             'user' => $pteroUserId,
@@ -231,7 +243,7 @@ class PterodactylExtension extends ServerExtension
         $url = rtrim((string) $this->getSetting('url'), '/') . '/api/application' . $endpoint;
         $apiKey = (string) $this->getSetting('api_key');
 
-        $response = Http::withHeaders([
+        $response = Http::timeout(15)->withHeaders([
             'Authorization' => 'Bearer ' . $apiKey,
             'Accept' => 'application/json',
             'Content-Type' => 'application/json',
@@ -283,18 +295,17 @@ class PterodactylExtension extends ServerExtension
 
     protected function getNodeAllocations(int $nodeId): array
     {
-        $allocations = [];
         $page = 1;
         do {
             $result = $this->request('get', "/nodes/{$nodeId}/allocations?page={$page}");
             foreach ($result['data'] ?? [] as $a) {
                 if (!$a['attributes']['assigned']) {
-                    $allocations[] = ['id' => $a['attributes']['id'], 'ip' => $a['attributes']['ip'], 'port' => $a['attributes']['port']];
+                    return [['id' => $a['attributes']['id'], 'ip' => $a['attributes']['ip'], 'port' => $a['attributes']['port']]];
                 }
             }
             $page++;
         } while (($result['meta']['pagination']['current_page'] ?? 0) < ($result['meta']['pagination']['total_pages'] ?? 0));
-        return $allocations;
+        return [];
     }
 
     protected function findOrCreateUser(string $email, string $username, string $firstName, string $lastName): int
