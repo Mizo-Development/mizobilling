@@ -118,6 +118,12 @@
         fetch(url).then(r => r.text()).then(html => {
             loading.style.display = 'none';
             container.innerHTML = '<hr class="mt-0">' + html;
+            // innerHTML doesn't execute <script> tags — run them manually
+            container.querySelectorAll('script').forEach(function(old) {
+                var s = document.createElement('script');
+                s.textContent = old.textContent;
+                old.replaceWith(s);
+            });
         }).catch(() => {
             loading.style.display = 'none';
             container.innerHTML = '<div class="alert alert-danger">Failed to load extension config</div>';
