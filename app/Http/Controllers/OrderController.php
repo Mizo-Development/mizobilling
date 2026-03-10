@@ -11,6 +11,7 @@ use App\Models\InvoiceItem;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Service;
+use App\Services\EmailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -134,6 +135,15 @@ class OrderController extends Controller
         // Dispatch provisioning as background job
         if ($service && ExtensionManager::forProduct($product)) {
             ProvisionServer::dispatch($service, $product);
+        }
+
+        // Send service activated email
+        if ($service) {
+            try {
+                EmailService::sendServiceActivated($service);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('Failed to send service activated email', ['error' => $e->getMessage()]);
+            }
         }
 
         return redirect()->route('services.show', $service ?? 0)
