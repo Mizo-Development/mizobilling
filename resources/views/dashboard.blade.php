@@ -4,11 +4,16 @@
         <p class="text-sm text-gray-500 mt-1">Here's what's happening with your account</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
         <div class="bg-white rounded-xl border border-gray-200 p-6">
             <div class="text-sm font-medium text-gray-500">Active Services</div>
             <div class="text-2xl font-bold mt-1">{{ $activeServices }}</div>
             <a href="{{ route('services.index') }}" class="text-xs text-blue-600 mt-1 inline-block">View all →</a>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-6">
+            <div class="text-sm font-medium text-gray-500">Credits</div>
+            <div class="text-2xl font-bold text-green-600 mt-1">${{ number_format($user->balance ?? 0, 2) }}</div>
+            <div class="text-xs text-gray-400 mt-1">account balance</div>
         </div>
         <div class="bg-white rounded-xl border border-gray-200 p-6">
             <div class="text-sm font-medium text-gray-500">Amount Due</div>

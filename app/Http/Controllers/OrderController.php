@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Extensions\ExtensionManager;
+use App\Jobs\ProvisionServer;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Order;
@@ -10,7 +11,6 @@ use App\Models\Product;
 use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class OrderController extends Controller
 {
@@ -60,10 +60,12 @@ class OrderController extends Controller
                 $product->decrement('stock');
             }
 
+            $hasExtension = (bool) ExtensionManager::forProduct($product);
+
             $service = Service::create([
                 'user_id' => $request->user()->id,
                 'product_id' => $product->id,
-                'status' => 'active',
+                'status' => $hasExtension ? 'provisioning' : 'active',
                 'billing_cycle' => $request->billing_cycle,
                 'amount' => $product->price,
                 'next_due_date' => now()->addMonth(),
@@ -101,27 +103,12 @@ class OrderController extends Controller
             }
         });
 
-        // Provision via extension if product has one configured
-        $extError = null;
-        if ($service) {
-            $ext = ExtensionManager::forProduct($product);
-            if ($ext) {
-                try {
-                    $ext->create($service, $product);
-                } catch (\Exception $e) {
-                    Log::error("Extension provisioning failed for service #{$service->id}: " . $e->getMessage());
-                    $extError = $ext->getName() . ' server creation failed: ' . $e->getMessage();
-                }
-            }
+        // Dispatch provisioning as background job
+        if ($service && ExtensionManager::forProduct($product)) {
+            ProvisionServer::dispatch($service, $product);
         }
 
-        $redirect = redirect()->route('services.index')
-            ->with('success', "Order #{$order->order_number} placed — service & invoice created!");
-
-        if ($extError) {
-            $redirect->with('error', $extError);
-        }
-
-        return $redirect;
+        return redirect()->route('services.show', $service ?? 0)
+            ->with('success', "Order #{$order->order_number} placed! Your server is being set up.");
     }
 }

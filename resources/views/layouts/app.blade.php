@@ -92,7 +92,7 @@
                         </div>
                         <div class="flex-1 min-w-0">
                             <div class="text-sm font-medium truncate">{{ auth()->user()->name }}</div>
-                            <div class="text-xs text-gray-400 truncate">{{ auth()->user()->email }}</div>
+                            <div class="text-xs text-green-600 font-medium">${{ number_format(auth()->user()->balance ?? 0, 2) }} credits</div>
                         </div>
                     </div>
                     <form method="POST" action="{{ route('logout') }}" class="mt-1">

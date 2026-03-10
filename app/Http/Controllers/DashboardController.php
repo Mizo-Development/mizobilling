@@ -33,7 +33,7 @@ class DashboardController extends Controller
 
         return view('dashboard', compact(
             'activeServices', 'amountDue', 'totalInvoices', 'overdueCount',
-            'recentServices', 'recentInvoices'
+            'recentServices', 'recentInvoices', 'user'
         ));
     }
 }

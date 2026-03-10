@@ -52,6 +52,7 @@
                         <th class="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Status</th>
                         <th class="text-right px-6 py-3 text-xs font-medium text-gray-500 uppercase">Price</th>
                         <th class="text-right px-6 py-3 text-xs font-medium text-gray-500 uppercase">Next Due</th>
+                        <th class="text-right px-6 py-3 text-xs font-medium text-gray-500 uppercase"></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-50">
@@ -66,14 +67,19 @@
                             <td class="px-6 py-4">
                                 <span class="px-2 py-0.5 text-xs rounded-full font-medium
                                     {{ $svc->status === 'active' ? 'bg-green-50 text-green-700' : '' }}
+                                    {{ $svc->status === 'provisioning' ? 'bg-blue-50 text-blue-700' : '' }}
                                     {{ $svc->status === 'suspended' ? 'bg-red-50 text-red-700' : '' }}
                                     {{ $svc->status === 'pending' ? 'bg-yellow-50 text-yellow-700' : '' }}
+                                    {{ $svc->status === 'error' ? 'bg-red-50 text-red-700' : '' }}
                                     {{ in_array($svc->status, ['terminated','cancelled']) ? 'bg-gray-100 text-gray-500' : '' }}">
-                                    {{ ucfirst($svc->status) }}
+                                    {{ $svc->status === 'provisioning' ? 'Setting up...' : ucfirst($svc->status) }}
                                 </span>
                             </td>
                             <td class="px-6 py-4 text-sm text-right font-medium">${{ number_format($svc->amount, 2) }}</td>
                             <td class="px-6 py-4 text-sm text-right text-gray-600">{{ $svc->next_due_date ? $svc->next_due_date->format('M d, Y') : '-' }}</td>
+                            <td class="px-6 py-4 text-right">
+                                <a href="{{ route('services.show', $svc) }}" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 btn-animated">Manage</a>
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>
