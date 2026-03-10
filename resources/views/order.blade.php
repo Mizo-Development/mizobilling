@@ -43,14 +43,28 @@
                             </select>
                         </div>
 
+                        <!-- Coupon Code -->
+                        <div class="mb-4">
+                            <label class="block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-300 mb-1">Coupon Code</label>
+                            <div class="flex gap-2">
+                                <input type="text" name="coupon_code" id="coupon_code" placeholder="Enter code" class="flex-1 rounded border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200 text-sm focus:ring-cyan-500 focus:border-cyan-500 py-2 uppercase">
+                                <button type="button" id="apply_coupon" class="px-3 py-2 bg-gray-600 text-white rounded hover:bg-gray-500 text-sm font-medium">Apply</button>
+                            </div>
+                            <div id="coupon_message" class="mt-1 text-sm hidden"></div>
+                        </div>
+
                         <div class="border-t border-gray-100 dark:border-transparent pt-3 space-y-2 text-sm">
                             <div class="flex justify-between"><span class="text-gray-500 dark:text-gray-300">Price</span><span class="font-medium">${{ number_format($product->price, 2) }}</span></div>
                             @if($product->setup_fee > 0)
                                 <div class="flex justify-between"><span class="text-gray-500 dark:text-gray-300">Setup</span><span class="font-medium">${{ number_format($product->setup_fee, 2) }}</span></div>
                             @endif
+                            <div id="discount_row" class="flex justify-between text-green-500 hidden">
+                                <span>Discount</span>
+                                <span id="discount_amount">-$0.00</span>
+                            </div>
                             <div class="flex justify-between border-t border-gray-100 dark:border-transparent pt-2 font-semibold">
                                 <span>Total</span>
-                                <span>${{ number_format($product->price + $product->setup_fee, 2) }}</span>
+                                <span id="order_total">${{ number_format($product->price + $product->setup_fee, 2) }}</span>
                             </div>
                         </div>
 
@@ -58,6 +72,39 @@
                             Place Order
                         </button>
                     </form>
+
+                    <script>
+                    document.getElementById('apply_coupon').addEventListener('click', function() {
+                        const code = document.getElementById('coupon_code').value.trim();
+                        const msg = document.getElementById('coupon_message');
+                        const discountRow = document.getElementById('discount_row');
+
+                        if (!code) { msg.textContent = 'Please enter a coupon code.'; msg.className = 'mt-1 text-sm text-red-400'; return; }
+
+                        fetch('{{ route("coupon.validate") }}', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+                            body: JSON.stringify({ code: code, product_id: {{ $product->id }} })
+                        })
+                        .then(r => r.json())
+                        .then(data => {
+                            msg.classList.remove('hidden');
+                            if (data.valid) {
+                                msg.className = 'mt-1 text-sm text-green-400';
+                                msg.textContent = data.message;
+                                discountRow.classList.remove('hidden');
+                                document.getElementById('discount_amount').textContent = '-$' + data.discount;
+                                document.getElementById('order_total').textContent = '$' + data.new_total;
+                            } else {
+                                msg.className = 'mt-1 text-sm text-red-400';
+                                msg.textContent = data.message;
+                                discountRow.classList.add('hidden');
+                                document.getElementById('order_total').textContent = '${{ number_format($product->price + $product->setup_fee, 2) }}';
+                            }
+                        })
+                        .catch(() => { msg.className = 'mt-1 text-sm text-red-400'; msg.textContent = 'Failed to validate coupon.'; msg.classList.remove('hidden'); });
+                    });
+                    </script>
                 </div>
             </div>
         </div>

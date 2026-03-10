@@ -75,9 +75,11 @@
                     <li class="nav-item"><a href="{{ route('admin.services.index') }}" class="nav-link {{ request()->routeIs('admin.services.*') ? 'active' : '' }}"><i class="nav-icon fas fa-server"></i><p>Services</p></a></li>
                     <li class="nav-item"><a href="{{ route('admin.invoices.index') }}" class="nav-link {{ request()->routeIs('admin.invoices.*') ? 'active' : '' }}"><i class="nav-icon fas fa-file-invoice-dollar"></i><p>Invoices</p></a></li>
                     <li class="nav-item"><a href="{{ route('admin.payments.index') }}" class="nav-link {{ request()->routeIs('admin.payments.*') ? 'active' : '' }}"><i class="nav-icon fas fa-money-bill"></i><p>Payments</p></a></li>
+                    <li class="nav-item"><a href="{{ route('admin.tickets.index') }}" class="nav-link {{ request()->routeIs('admin.tickets.*') ? 'active' : '' }}"><i class="nav-icon fas fa-headset"></i><p>Tickets @if(($openTickets = \App\Models\Ticket::open()->count()) > 0)<span class="badge badge-warning right">{{ $openTickets }}</span>@endif</p></a></li>
                     <li class="nav-header">CATALOG</li>
                     <li class="nav-item"><a href="{{ route('admin.categories.index') }}" class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"><i class="nav-icon fas fa-folder"></i><p>Categories</p></a></li>
                     <li class="nav-item"><a href="{{ route('admin.products.index') }}" class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}"><i class="nav-icon fas fa-box"></i><p>Products</p></a></li>
+                    <li class="nav-item"><a href="{{ route('admin.coupons.index') }}" class="nav-link {{ request()->routeIs('admin.coupons.*') ? 'active' : '' }}"><i class="nav-icon fas fa-tags"></i><p>Coupons</p></a></li>
                     <li class="nav-header">USERS</li>
                     <li class="nav-item"><a href="{{ route('admin.customers.index') }}" class="nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}"><i class="nav-icon fas fa-users"></i><p>Customers</p></a></li>
                     <li class="nav-header">INTEGRATIONS</li>

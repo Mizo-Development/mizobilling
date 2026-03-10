@@ -12,6 +12,7 @@ class Invoice extends Model
         'invoice_number', 'user_id', 'service_id', 'order_id',
         'issue_date', 'due_date', 'status', 'subtotal', 'tax_rate',
         'tax_amount', 'total', 'amount_paid', 'notes',
+        'coupon_id', 'discount',
     ];
 
     protected function casts(): array
@@ -24,6 +25,7 @@ class Invoice extends Model
             'tax_amount' => 'decimal:2',
             'total' => 'decimal:2',
             'amount_paid' => 'decimal:2',
+            'discount' => 'decimal:2',
         ];
     }
 
@@ -40,6 +42,11 @@ class Invoice extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
     }
 
     public function items(): HasMany
