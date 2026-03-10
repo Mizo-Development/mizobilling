@@ -1,10 +1,21 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/forms";
 
-/* Class-based dark mode */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Override default sans font to Inter */
+/* Pterodactyl-matching color palette */
 @theme {
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --color-gray-50: hsl(216, 33%, 97%);
+    --color-gray-100: hsl(214, 15%, 91%);
+    --color-gray-200: hsl(210, 16%, 82%);
+    --color-gray-300: hsl(211, 13%, 65%);
+    --color-gray-400: hsl(211, 10%, 53%);
+    --color-gray-500: hsl(211, 12%, 43%);
+    --color-gray-600: hsl(209, 14%, 37%);
+    --color-gray-700: hsl(209, 18%, 30%);
+    --color-gray-800: hsl(209, 20%, 25%);
+    --color-gray-900: hsl(210, 24%, 16%);
+    --color-gray-950: #131a20;
 }
