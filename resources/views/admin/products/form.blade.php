@@ -41,71 +41,66 @@
                     <div class="col-md-4"><div class="form-group"><label>&nbsp;</label><div class="custom-control custom-switch mt-2"><input type="checkbox" class="custom-control-input" id="is_active" name="is_active" value="1" {{ old('is_active', $product->is_active ?? true) ? 'checked' : '' }}><label class="custom-control-label" for="is_active">Active</label></div></div></div>
                 </div>
 
-                {{-- Pterodactyl Configuration --}}
-                @if(config('pterodactyl.enabled'))
+                {{-- Extension Configuration --}}
+                @if(count($extensions ?? []))
                 <hr>
-                <h5 class="mt-3"><i class="fas fa-dragon mr-1 text-primary"></i> Pterodactyl Server Settings</h5>
-                <p class="text-muted small">Configure these to auto-create servers on Pterodactyl when orders are provisioned. Leave empty for non-Pterodactyl products.</p>
-                <div class="row">
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <label>Node ID</label>
-                            <input type="number" name="pterodactyl_node_id" class="form-control" value="{{ old('pterodactyl_node_id', $product->pterodactyl_node_id ?? '') }}" placeholder="e.g. 1">
-                            <small class="text-muted">Check the Pterodactyl settings page for available nodes</small>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <label>Nest ID</label>
-                            <input type="number" name="pterodactyl_nest_id" class="form-control" value="{{ old('pterodactyl_nest_id', $product->pterodactyl_nest_id ?? '') }}" placeholder="e.g. 1" id="ptero_nest_id" onchange="loadEggs()">
-                            <small class="text-muted">Nest containing the egg for this product</small>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="form-group">
-                            <label>Egg ID</label>
-                            <input type="number" name="pterodactyl_egg_id" class="form-control" value="{{ old('pterodactyl_egg_id', $product->pterodactyl_egg_id ?? '') }}" placeholder="e.g. 1" id="ptero_egg_id">
-                            <small class="text-muted">The server type (Minecraft, Rust, etc.)</small>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label>Docker Image</label>
-                            <input type="text" name="pterodactyl_docker_image" class="form-control" value="{{ old('pterodactyl_docker_image', $product->pterodactyl_docker_image ?? '') }}" placeholder="ghcr.io/pterodactyl/yolks:java_17">
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label>Startup Command</label>
-                            <input type="text" name="pterodactyl_startup" class="form-control" value="{{ old('pterodactyl_startup', $product->pterodactyl_startup ?? '') }}" placeholder="java -Xms128M -Xmx{{SERVER_MEMORY}}M -jar server.jar">
-                        </div>
-                    </div>
-                </div>
+                <h5 class="mt-3"><i class="fas fa-puzzle-piece mr-1 text-primary"></i> Server Provisioning Extension</h5>
                 <div class="form-group">
-                    <label>Environment Variables (JSON)</label>
-                    <textarea name="pterodactyl_environment" class="form-control" rows="3" placeholder='{"MINECRAFT_VERSION": "latest", "SERVER_JARFILE": "server.jar"}'>{{ old('pterodactyl_environment', isset($product) && $product->pterodactyl_environment ? json_encode($product->pterodactyl_environment, JSON_PRETTY_PRINT) : '') }}</textarea>
-                    <small class="text-muted">JSON object of environment variables required by the egg</small>
+                    <label>Extension</label>
+                    <select name="extension" class="form-control" id="extensionSelect" onchange="loadExtensionConfig()">
+                        <option value="">None (manual provisioning)</option>
+                        @foreach($extensions as $ext)
+                            <option value="{{ $ext->getId() }}" {{ old('extension', $product->extension ?? '') === $ext->getId() ? 'selected' : '' }}>
+                                {{ $ext->getName() }} — {{ $ext->getDescription() }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <small class="text-muted">Select an extension to auto-provision servers when orders are approved</small>
                 </div>
-                <h6 class="mt-3">Resource Limits</h6>
-                <div class="row">
-                    <div class="col-md-3"><div class="form-group"><label>CPU (%)</label><input type="number" name="pterodactyl_cpu_limit" class="form-control" value="{{ old('pterodactyl_cpu_limit', $product->pterodactyl_cpu_limit ?? 100) }}" min="0"><small class="text-muted">100 = 1 core</small></div></div>
-                    <div class="col-md-3"><div class="form-group"><label>Memory (MB)</label><input type="number" name="pterodactyl_memory_limit" class="form-control" value="{{ old('pterodactyl_memory_limit', $product->pterodactyl_memory_limit ?? 1024) }}" min="0"></div></div>
-                    <div class="col-md-3"><div class="form-group"><label>Disk (MB)</label><input type="number" name="pterodactyl_disk_limit" class="form-control" value="{{ old('pterodactyl_disk_limit', $product->pterodactyl_disk_limit ?? 10240) }}" min="0"></div></div>
-                    <div class="col-md-3"><div class="form-group"><label>Swap (MB)</label><input type="number" name="pterodactyl_swap_limit" class="form-control" value="{{ old('pterodactyl_swap_limit', $product->pterodactyl_swap_limit ?? 0) }}"></div></div>
+                <div id="extensionConfigContainer">
+                    <div class="text-center text-muted py-3" id="extensionConfigLoading" style="display:none;">
+                        <i class="fas fa-spinner fa-spin"></i> Loading configuration…
+                    </div>
+                    <div id="extensionConfigContent"></div>
                 </div>
-                <div class="row">
-                    <div class="col-md-3"><div class="form-group"><label>IO Weight</label><input type="number" name="pterodactyl_io_limit" class="form-control" value="{{ old('pterodactyl_io_limit', $product->pterodactyl_io_limit ?? 500) }}" min="10" max="1000"></div></div>
-                    <div class="col-md-3"><div class="form-group"><label>Databases</label><input type="number" name="pterodactyl_database_limit" class="form-control" value="{{ old('pterodactyl_database_limit', $product->pterodactyl_database_limit ?? 1) }}" min="0"></div></div>
-                    <div class="col-md-3"><div class="form-group"><label>Allocations</label><input type="number" name="pterodactyl_allocation_limit" class="form-control" value="{{ old('pterodactyl_allocation_limit', $product->pterodactyl_allocation_limit ?? 1) }}" min="0"></div></div>
-                    <div class="col-md-3"><div class="form-group"><label>Backups</label><input type="number" name="pterodactyl_backup_limit" class="form-control" value="{{ old('pterodactyl_backup_limit', $product->pterodactyl_backup_limit ?? 1) }}" min="0"></div></div>
-                </div>
+                @else
+                <input type="hidden" name="extension" value="">
                 @endif
 
-                <button type="submit" class="btn btn-primary">{{ isset($product) ? 'Update' : 'Create' }}</button>
-                <a href="{{ route('admin.products.index') }}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary mt-3">{{ isset($product) ? 'Update' : 'Create' }}</button>
+                <a href="{{ route('admin.products.index') }}" class="btn btn-secondary mt-3">Cancel</a>
             </form>
         </div>
     </div>
+
+    @if(count($extensions ?? []))
+    <script>
+    function loadExtensionConfig() {
+        const extId = document.getElementById('extensionSelect').value;
+        const container = document.getElementById('extensionConfigContent');
+        const loading = document.getElementById('extensionConfigLoading');
+
+        if (!extId) { container.innerHTML = ''; return; }
+
+        loading.style.display = 'block';
+        container.innerHTML = '';
+
+        const productId = '{{ $product->id ?? '' }}';
+        let url = '/admin/extensions/' + extId + '/product-config';
+        if (productId) url += '?product_id=' + productId;
+
+        fetch(url).then(r => r.text()).then(html => {
+            loading.style.display = 'none';
+            container.innerHTML = html;
+        }).catch(() => {
+            loading.style.display = 'none';
+            container.innerHTML = '<div class="alert alert-danger">Failed to load extension config</div>';
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (document.getElementById('extensionSelect').value) loadExtensionConfig();
+    });
+    </script>
+    @endif
 </x-admin-layout>

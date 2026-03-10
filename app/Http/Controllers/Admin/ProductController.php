@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Extensions\ExtensionManager;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
@@ -19,7 +20,8 @@ class ProductController extends Controller
     public function create()
     {
         $categories = Category::orderBy('sort_order')->get();
-        return view('admin.products.form', compact('categories'));
+        $extensions = ExtensionManager::configured();
+        return view('admin.products.form', compact('categories', 'extensions'));
     }
 
     public function store(Request $request)
@@ -28,7 +30,7 @@ class ProductController extends Controller
         $data['slug'] = Str::slug($data['name']);
         $data['setup_fee'] = $data['setup_fee'] ?? 0;
         $data['is_active'] = $request->has('is_active');
-        $this->processPteroFields($request, $data);
+        $this->processExtensionConfig($request, $data);
 
         Product::create($data);
         return redirect()->route('admin.products.index')->with('success', 'Product created.');
@@ -37,7 +39,8 @@ class ProductController extends Controller
     public function edit(Product $product)
     {
         $categories = Category::orderBy('sort_order')->get();
-        return view('admin.products.form', compact('product', 'categories'));
+        $extensions = ExtensionManager::configured();
+        return view('admin.products.form', compact('product', 'categories', 'extensions'));
     }
 
     public function update(Request $request, Product $product)
@@ -46,7 +49,7 @@ class ProductController extends Controller
         $data['slug'] = Str::slug($data['name']);
         $data['setup_fee'] = $data['setup_fee'] ?? 0;
         $data['is_active'] = $request->has('is_active');
-        $this->processPteroFields($request, $data);
+        $this->processExtensionConfig($request, $data);
 
         $product->update($data);
         return redirect()->route('admin.products.index')->with('success', 'Product updated.');
@@ -63,7 +66,7 @@ class ProductController extends Controller
 
     protected function validateProduct(Request $request): array
     {
-        $rules = [
+        return $request->validate([
             'name' => 'required|max:200',
             'category_id' => 'required|exists:categories,id',
             'description' => 'nullable',
@@ -77,40 +80,27 @@ class ProductController extends Controller
             'stock' => 'integer',
             'is_active' => 'boolean',
             'sort_order' => 'integer|min:0',
-        ];
-
-        if (config('pterodactyl.enabled')) {
-            $rules += [
-                'pterodactyl_egg_id' => 'nullable|integer',
-                'pterodactyl_nest_id' => 'nullable|integer',
-                'pterodactyl_node_id' => 'nullable|integer',
-                'pterodactyl_docker_image' => 'nullable|string|max:500',
-                'pterodactyl_startup' => 'nullable|string|max:1000',
-                'pterodactyl_environment' => 'nullable|string',
-                'pterodactyl_cpu_limit' => 'nullable|integer|min:0',
-                'pterodactyl_memory_limit' => 'nullable|integer|min:0',
-                'pterodactyl_disk_limit' => 'nullable|integer|min:0',
-                'pterodactyl_io_limit' => 'nullable|integer|min:10|max:1000',
-                'pterodactyl_swap_limit' => 'nullable|integer',
-                'pterodactyl_database_limit' => 'nullable|integer|min:0',
-                'pterodactyl_allocation_limit' => 'nullable|integer|min:0',
-                'pterodactyl_backup_limit' => 'nullable|integer|min:0',
-            ];
-        }
-
-        return $request->validate($rules);
+            'extension' => 'nullable|string|max:100',
+        ]);
     }
 
-    protected function processPteroFields(Request $request, array &$data): void
+    protected function processExtensionConfig(Request $request, array &$data): void
     {
-        if (!config('pterodactyl.enabled')) return;
-
-        // Decode environment JSON string to array for the model cast
-        if (!empty($data['pterodactyl_environment'])) {
-            $decoded = json_decode($data['pterodactyl_environment'], true);
-            $data['pterodactyl_environment'] = is_array($decoded) ? $decoded : null;
-        } else {
-            $data['pterodactyl_environment'] = null;
+        $extId = $data['extension'] ?? null;
+        if (!$extId) {
+            $data['extension'] = null;
+            $data['extension_config'] = null;
+            return;
         }
+
+        $ext = ExtensionManager::get($extId);
+        if (!$ext) {
+            $data['extension'] = null;
+            $data['extension_config'] = null;
+            return;
+        }
+
+        $rawConfig = $request->input('ext', []);
+        $data['extension_config'] = $ext->validateProductConfig($rawConfig);
     }
 }

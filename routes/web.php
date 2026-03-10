@@ -54,10 +54,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::get('/payments', [\App\Http\Controllers\Admin\PaymentController::class, 'index'])->name('payments.index');
 
-    // Pterodactyl
-    Route::get('/pterodactyl', [\App\Http\Controllers\Admin\PterodactylController::class, 'settings'])->name('pterodactyl.settings');
-    Route::get('/pterodactyl/test', [\App\Http\Controllers\Admin\PterodactylController::class, 'testConnection'])->name('pterodactyl.test');
-    Route::get('/pterodactyl/eggs/{nest}', [\App\Http\Controllers\Admin\PterodactylController::class, 'eggs'])->name('pterodactyl.eggs');
+    // Extensions
+    Route::get('/extensions', [\App\Http\Controllers\Admin\ExtensionController::class, 'index'])->name('extensions.index');
+    Route::get('/extensions/{id}', [\App\Http\Controllers\Admin\ExtensionController::class, 'show'])->name('extensions.show');
+    Route::post('/extensions/{id}', [\App\Http\Controllers\Admin\ExtensionController::class, 'save'])->name('extensions.save');
+    Route::get('/extensions/{id}/test', [\App\Http\Controllers\Admin\ExtensionController::class, 'test'])->name('extensions.test');
+    Route::get('/extensions/{id}/api', [\App\Http\Controllers\Admin\ExtensionController::class, 'api'])->name('extensions.api');
+    Route::get('/extensions/{id}/product-config', [\App\Http\Controllers\Admin\ExtensionController::class, 'productConfig'])->name('extensions.product-config');
 });
 
 require __DIR__.'/auth.php';

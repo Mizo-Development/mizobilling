@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Extensions\ExtensionManager;
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Order;
 use App\Models\Service;
-use App\Services\PterodactylService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -77,24 +77,18 @@ class OrderController extends Controller
                 $order->update(['status' => 'active']);
             });
 
-            // Provision on Pterodactyl if enabled and product has egg configured
-            if ($service && PterodactylService::isEnabled() && $order->product->pterodactyl_egg_id) {
-                try {
-                    $ptero = new PterodactylService();
-                    $user = $order->user;
-                    $nameParts = explode(' ', $user->name, 2);
-                    $pteroUserId = $ptero->findOrCreateUser(
-                        $user->email,
-                        strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $user->name)) . $user->id,
-                        $nameParts[0],
-                        $nameParts[1] ?? $nameParts[0]
-                    );
-                    $ptero->createServer($service, $order->product, $pteroUserId);
-                } catch (\Exception $e) {
-                    Log::error("Pterodactyl provisioning failed for service #{$service->id}: " . $e->getMessage());
-                    return redirect()->route('admin.orders.index')
-                        ->with('success', 'Order provisioned (service & invoice created).')
-                        ->with('error', 'Pterodactyl server creation failed: ' . $e->getMessage());
+            // Provision via extension if product has one configured
+            if ($service) {
+                $ext = ExtensionManager::forProduct($order->product);
+                if ($ext) {
+                    try {
+                        $ext->create($service, $order->product);
+                    } catch (\Exception $e) {
+                        Log::error("Extension provisioning failed for service #{$service->id}: " . $e->getMessage());
+                        return redirect()->route('admin.orders.index')
+                            ->with('success', 'Order provisioned (service & invoice created).')
+                            ->with('error', $ext->getName() . ' server creation failed: ' . $e->getMessage());
+                    }
                 }
             }
 

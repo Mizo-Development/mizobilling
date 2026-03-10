@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Extensions\ExtensionManager;
 use App\Http\Controllers\Controller;
 use App\Models\Service;
-use App\Services\PterodactylService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -20,30 +20,25 @@ class ServiceController extends Controller
     {
         $service->load(['user', 'product.category']);
 
-        $pteroServer = null;
-        if ($service->pterodactyl_server_id && PterodactylService::isEnabled()) {
-            try {
-                $ptero = new PterodactylService();
-                $pteroServer = $ptero->getServer($service->pterodactyl_server_id);
-            } catch (\Exception $e) {
-                $pteroServer = ['error' => $e->getMessage()];
-            }
+        $ext = ExtensionManager::forProduct($service->product);
+        $serverInfo = null;
+        if ($ext && $service->external_id) {
+            $serverInfo = $ext->getServerInfo($service);
         }
 
-        return view('admin.services.show', compact('service', 'pteroServer'));
+        return view('admin.services.show', compact('service', 'ext', 'serverInfo'));
     }
 
     public function update(Request $request, Service $service)
     {
         $action = $request->input('action');
-        $pteroEnabled = PterodactylService::isEnabled() && $service->pterodactyl_server_id;
+        $ext = ExtensionManager::forProduct($service->product);
+        $hasExt = $ext && $service->external_id;
 
         switch ($action) {
             case 'activate':
                 $service->update(['status' => 'active']);
-                if ($pteroEnabled) {
-                    $this->pteroAction(fn($p) => $p->unsuspendServer($service->pterodactyl_server_id));
-                }
+                if ($hasExt) $this->extAction(fn() => $ext->unsuspend($service), $ext->getName());
                 $msg = 'Service activated.';
                 break;
 
@@ -53,25 +48,19 @@ class ServiceController extends Controller
                     'status' => 'suspended',
                     'suspend_reason' => $request->suspend_reason,
                 ]);
-                if ($pteroEnabled) {
-                    $this->pteroAction(fn($p) => $p->suspendServer($service->pterodactyl_server_id));
-                }
+                if ($hasExt) $this->extAction(fn() => $ext->suspend($service), $ext->getName());
                 $msg = 'Service suspended.';
                 break;
 
             case 'unsuspend':
                 $service->update(['status' => 'active', 'suspend_reason' => null]);
-                if ($pteroEnabled) {
-                    $this->pteroAction(fn($p) => $p->unsuspendServer($service->pterodactyl_server_id));
-                }
+                if ($hasExt) $this->extAction(fn() => $ext->unsuspend($service), $ext->getName());
                 $msg = 'Service unsuspended.';
                 break;
 
             case 'terminate':
                 $service->update(['status' => 'terminated']);
-                if ($pteroEnabled) {
-                    $this->pteroAction(fn($p) => $p->deleteServer($service->pterodactyl_server_id));
-                }
+                if ($hasExt) $this->extAction(fn() => $ext->terminate($service), $ext->getName());
                 $msg = 'Service terminated.';
                 break;
 
@@ -92,14 +81,13 @@ class ServiceController extends Controller
         return back()->with('success', $msg);
     }
 
-    protected function pteroAction(callable $callback): void
+    protected function extAction(callable $callback, string $extName): void
     {
         try {
-            $ptero = new PterodactylService();
-            $callback($ptero);
+            $callback();
         } catch (\Exception $e) {
-            Log::error('Pterodactyl action failed: ' . $e->getMessage());
-            session()->flash('error', 'Pterodactyl: ' . $e->getMessage());
+            Log::error("{$extName} action failed: " . $e->getMessage());
+            session()->flash('error', "{$extName}: " . $e->getMessage());
         }
     }
 }

@@ -9,7 +9,7 @@ class Service extends Model
 {
     protected $fillable = [
         'user_id', 'product_id', 'hostname', 'ip_address', 'username', 'password',
-        'status', 'suspend_reason', 'pterodactyl_server_id',
+        'status', 'suspend_reason', 'external_id',
         'billing_cycle', 'amount', 'next_due_date',
     ];
 

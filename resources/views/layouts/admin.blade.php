@@ -81,7 +81,7 @@
                     <li class="nav-header">USERS</li>
                     <li class="nav-item"><a href="{{ route('admin.customers.index') }}" class="nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}"><i class="nav-icon fas fa-users"></i><p>Customers</p></a></li>
                     <li class="nav-header">INTEGRATIONS</li>
-                    <li class="nav-item"><a href="{{ route('admin.pterodactyl.settings') }}" class="nav-link {{ request()->routeIs('admin.pterodactyl.*') ? 'active' : '' }}"><i class="nav-icon fas fa-dragon"></i><p>Pterodactyl</p></a></li>
+                    <li class="nav-item"><a href="{{ route('admin.extensions.index') }}" class="nav-link {{ request()->routeIs('admin.extensions.*') ? 'active' : '' }}"><i class="nav-icon fas fa-puzzle-piece"></i><p>Extensions</p></a></li>
                 </ul>
             </nav>
         </div>
