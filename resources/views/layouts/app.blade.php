@@ -48,7 +48,9 @@
                             <a href="{{ route('services.index') }}" class="px-3 py-1.5 rounded text-[13px] font-medium {{ request()->routeIs('services.*') ? 'text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-800' : 'text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white' }}">Services</a>
                             <a href="{{ route('invoices.index') }}" class="px-3 py-1.5 rounded text-[13px] font-medium {{ request()->routeIs('invoices.*') ? 'text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-800' : 'text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white' }}">Invoices</a>
                             <a href="{{ route('payments.index') }}" class="px-3 py-1.5 rounded text-[13px] font-medium {{ request()->routeIs('payments.*') ? 'text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-800' : 'text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white' }}">Payments</a>
+                            <a href="{{ route('tickets.index') }}" class="px-3 py-1.5 rounded text-[13px] font-medium {{ request()->routeIs('tickets.*') ? 'text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-800' : 'text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white' }}">Tickets</a>
                         @endauth
+                        <a href="{{ route('announcements') }}" class="px-3 py-1.5 rounded text-[13px] font-medium {{ request()->routeIs('announcements') ? 'text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-800' : 'text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white' }}">Announcements</a>
                     </div>
                 </div>
 
@@ -104,7 +106,9 @@
             <a href="{{ route('services.index') }}" class="px-2.5 py-1 rounded text-[12px] font-medium whitespace-nowrap {{ request()->routeIs('services.*') ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400' }}">Services</a>
             <a href="{{ route('invoices.index') }}" class="px-2.5 py-1 rounded text-[12px] font-medium whitespace-nowrap {{ request()->routeIs('invoices.*') ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400' }}">Invoices</a>
             <a href="{{ route('payments.index') }}" class="px-2.5 py-1 rounded text-[12px] font-medium whitespace-nowrap {{ request()->routeIs('payments.*') ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400' }}">Payments</a>
+            <a href="{{ route('tickets.index') }}" class="px-2.5 py-1 rounded text-[12px] font-medium whitespace-nowrap {{ request()->routeIs('tickets.*') ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400' }}">Tickets</a>
         @endauth
+        <a href="{{ route('announcements') }}" class="px-2.5 py-1 rounded text-[12px] font-medium whitespace-nowrap {{ request()->routeIs('announcements') ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400' }}">Announcements</a>
     </div>
 
     {{-- Main Content --}}

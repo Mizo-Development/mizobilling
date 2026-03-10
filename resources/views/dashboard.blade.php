@@ -4,6 +4,25 @@
         <p class="text-sm text-gray-500 dark:text-gray-300 mt-1">Welcome back, {{ auth()->user()->name }}.</p>
     </div>
 
+    {{-- Announcements --}}
+    @if($announcements->count())
+    <div class="mb-6">
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-300">📢 Announcements</h3>
+            <a href="{{ route('announcements') }}" class="text-xs text-cyan-600 dark:text-cyan-400 hover:underline">View all</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            @foreach($announcements as $ann)
+                <div class="bg-cyan-50 dark:bg-cyan-900/20 border border-cyan-200 dark:border-cyan-800 rounded p-4">
+                    <h4 class="text-sm font-semibold text-cyan-900 dark:text-cyan-200">{{ $ann->title }}</h4>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 mt-1 line-clamp-2">{{ Str::limit(strip_tags($ann->content), 120) }}</p>
+                    <p class="text-[11px] text-gray-400 dark:text-gray-500 mt-2">{{ $ann->published_at->format('M d, Y') }}</p>
+                </div>
+            @endforeach
+        </div>
+    </div>
+    @endif
+
     {{-- Stats Row --}}
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-white dark:bg-gray-700 rounded shadow-md p-4">

@@ -82,9 +82,13 @@
                     <li class="nav-item"><a href="{{ route('admin.coupons.index') }}" class="nav-link {{ request()->routeIs('admin.coupons.*') ? 'active' : '' }}"><i class="nav-icon fas fa-tags"></i><p>Coupons</p></a></li>
                     <li class="nav-header">USERS</li>
                     <li class="nav-item"><a href="{{ route('admin.customers.index') }}" class="nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}"><i class="nav-icon fas fa-users"></i><p>Customers</p></a></li>
+                    <li class="nav-header">CONTENT</li>
+                    <li class="nav-item"><a href="{{ route('admin.announcements.index') }}" class="nav-link {{ request()->routeIs('admin.announcements.*') ? 'active' : '' }}"><i class="nav-icon fas fa-bullhorn"></i><p>Announcements</p></a></li>
                     <li class="nav-header">INTEGRATIONS</li>
                     <li class="nav-item"><a href="{{ route('admin.extensions.index') }}" class="nav-link {{ request()->routeIs('admin.extensions.*') ? 'active' : '' }}"><i class="nav-icon fas fa-puzzle-piece"></i><p>Extensions</p></a></li>
                     <li class="nav-header">SYSTEM</li>
+                    <li class="nav-item"><a href="{{ route('admin.audit-log.index') }}" class="nav-link {{ request()->routeIs('admin.audit-log.*') ? 'active' : '' }}"><i class="nav-icon fas fa-clipboard-list"></i><p>Audit Log</p></a></li>
+                    <li class="nav-item"><a href="{{ route('admin.email-templates.index') }}" class="nav-link {{ request()->routeIs('admin.email-templates.*') ? 'active' : '' }}"><i class="nav-icon fas fa-envelope"></i><p>Email Templates</p></a></li>
                     <li class="nav-item"><a href="{{ route('admin.settings.index') }}" class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}"><i class="nav-icon fas fa-cog"></i><p>Settings</p></a></li>
                 </ul>
             </nav>

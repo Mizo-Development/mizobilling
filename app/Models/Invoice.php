@@ -12,7 +12,7 @@ class Invoice extends Model
         'invoice_number', 'user_id', 'service_id', 'order_id',
         'issue_date', 'due_date', 'status', 'subtotal', 'tax_rate',
         'tax_amount', 'total', 'amount_paid', 'notes',
-        'coupon_id', 'discount',
+        'coupon_id', 'discount', 'last_reminded_at',
     ];
 
     protected function casts(): array
@@ -26,6 +26,7 @@ class Invoice extends Model
             'total' => 'decimal:2',
             'amount_paid' => 'decimal:2',
             'discount' => 'decimal:2',
+            'last_reminded_at' => 'datetime',
         ];
     }
 

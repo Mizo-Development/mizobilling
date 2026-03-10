@@ -8,11 +8,14 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\TicketController;
+use App\Http\Controllers\TwoFactorController;
+use App\Http\Controllers\Admin\AnnouncementController;
 use Illuminate\Support\Facades\Route;
 
 // Public
 Route::get('/', fn() => auth()->check() ? redirect()->route('dashboard') : redirect()->route('store'));
 Route::get('/store', [StoreController::class, 'index'])->name('store');
+Route::get('/announcements', [AnnouncementController::class, 'publicIndex'])->name('announcements');
 
 // Authenticated client area
 Route::middleware('auth')->group(function () {
@@ -40,11 +43,23 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Two-factor authentication setup
+    Route::get('/two-factor/enable', [TwoFactorController::class, 'enable'])->name('two-factor.enable');
+    Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm'])->name('two-factor.confirm');
+    Route::post('/two-factor/disable', [TwoFactorController::class, 'disable'])->name('two-factor.disable');
 });
 
+// Two-factor challenge during login
+Route::get('/two-factor-challenge', [App\Http\Controllers\Auth\TwoFactorChallengeController::class, 'show'])->name('two-factor.challenge');
+Route::post('/two-factor-challenge', [App\Http\Controllers\Auth\TwoFactorChallengeController::class, 'verify']);
+
 // Admin panel
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'admin', 'require_2fa'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', \App\Http\Controllers\Admin\DashboardController::class)->name('dashboard');
+
+    Route::resource('announcements', \App\Http\Controllers\Admin\AnnouncementController::class)->except(['show']);
+    Route::post('automation/{command}/run', [\App\Http\Controllers\Admin\SettingsController::class, 'runAutomation'])->name('automation.run');
 
     Route::resource('categories', \App\Http\Controllers\Admin\CategoryController::class)->except(['show']);
     Route::resource('products', \App\Http\Controllers\Admin\ProductController::class)->except(['show']);
@@ -72,6 +87,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/tickets/{ticket}/close', [\App\Http\Controllers\Admin\TicketController::class, 'close'])->name('tickets.close');
     Route::put('/tickets/{ticket}/reopen', [\App\Http\Controllers\Admin\TicketController::class, 'reopen'])->name('tickets.reopen');
 
+    // Email Templates
+    Route::get('/email-templates', [\App\Http\Controllers\Admin\EmailTemplateController::class, 'index'])->name('email-templates.index');
+    Route::get('/email-templates/{template}/edit', [\App\Http\Controllers\Admin\EmailTemplateController::class, 'edit'])->name('email-templates.edit');
+    Route::put('/email-templates/{template}', [\App\Http\Controllers\Admin\EmailTemplateController::class, 'update'])->name('email-templates.update');
+    Route::get('/email-templates/{template}/preview', [\App\Http\Controllers\Admin\EmailTemplateController::class, 'preview'])->name('email-templates.preview');
+
     // Settings
     Route::get('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'update'])->name('settings.update');
@@ -91,6 +112,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/extensions/{id}/test', [\App\Http\Controllers\Admin\ExtensionController::class, 'test'])->name('extensions.test');
     Route::get('/extensions/{id}/api', [\App\Http\Controllers\Admin\ExtensionController::class, 'api'])->name('extensions.api');
     Route::get('/extensions/{id}/product-config', [\App\Http\Controllers\Admin\ExtensionController::class, 'productConfig'])->name('extensions.product-config');
+
+    // Audit Log
+    Route::get('/audit-log', [\App\Http\Controllers\Admin\AuditLogController::class, 'index'])->name('audit-log.index');
 });
 
 require __DIR__.'/auth.php';

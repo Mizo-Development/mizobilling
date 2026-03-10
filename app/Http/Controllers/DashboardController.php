@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Announcement;
 use App\Models\Invoice;
 use App\Models\Service;
 use Illuminate\Http\Request;
@@ -31,9 +32,14 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $announcements = Announcement::published()
+            ->latest('published_at')
+            ->limit(3)
+            ->get();
+
         return view('dashboard', compact(
             'activeServices', 'amountDue', 'totalInvoices', 'overdueCount',
-            'recentServices', 'recentInvoices', 'user'
+            'recentServices', 'recentInvoices', 'announcements', 'user'
         ));
     }
 }
