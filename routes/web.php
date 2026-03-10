@@ -55,6 +55,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
     Route::get('/payments', [\App\Http\Controllers\Admin\PaymentController::class, 'index'])->name('payments.index');
 
+    // Settings
+    Route::get('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'index'])->name('settings.index');
+    Route::put('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'update'])->name('settings.update');
+
     // Extensions
     Route::get('/extensions', [\App\Http\Controllers\Admin\ExtensionController::class, 'index'])->name('extensions.index');
     Route::get('/extensions/{id}', [\App\Http\Controllers\Admin\ExtensionController::class, 'show'])->name('extensions.show');

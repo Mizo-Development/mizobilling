@@ -3,7 +3,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Pterodactyl-matching color palette */
+/* Pterodactyl-matching color palette + accent colors */
 @theme {
     --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
 
@@ -18,4 +18,46 @@
     --color-gray-800: hsl(209, 20%, 25%);
     --color-gray-900: hsl(210, 24%, 16%);
     --color-gray-950: #131a20;
+
+    --color-cyan-50: #ecfeff;
+    --color-cyan-100: #cffafe;
+    --color-cyan-200: #a5f3fc;
+    --color-cyan-300: #67e8f9;
+    --color-cyan-400: #22d3ee;
+    --color-cyan-500: #06b6d4;
+    --color-cyan-600: #0891b2;
+    --color-cyan-700: #0e7490;
+    --color-cyan-800: #155e75;
+    --color-cyan-900: #164e63;
+    --color-cyan-950: #083344;
+}
+
+/* Page loading bar */
+#loading-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: var(--color-cyan-500);
+    z-index: 99999;
+    width: 0;
+    pointer-events: none;
+}
+#loading-bar.loading {
+    width: 70%;
+    transition: width 8s cubic-bezier(0.1, 0.05, 0, 1);
+}
+#loading-bar.done {
+    width: 100%;
+    transition: width 0.15s ease, opacity 0.4s ease 0.15s;
+    opacity: 0;
+}
+
+/* Page fade-in */
+@keyframes pageIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.page-content {
+    animation: pageIn 0.2s ease-out both;
 }

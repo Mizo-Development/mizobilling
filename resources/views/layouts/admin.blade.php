@@ -82,6 +82,8 @@
                     <li class="nav-item"><a href="{{ route('admin.customers.index') }}" class="nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}"><i class="nav-icon fas fa-users"></i><p>Customers</p></a></li>
                     <li class="nav-header">INTEGRATIONS</li>
                     <li class="nav-item"><a href="{{ route('admin.extensions.index') }}" class="nav-link {{ request()->routeIs('admin.extensions.*') ? 'active' : '' }}"><i class="nav-icon fas fa-puzzle-piece"></i><p>Extensions</p></a></li>
+                    <li class="nav-header">SYSTEM</li>
+                    <li class="nav-item"><a href="{{ route('admin.settings.index') }}" class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}"><i class="nav-icon fas fa-cog"></i><p>Settings</p></a></li>
                 </ul>
             </nav>
         </div>

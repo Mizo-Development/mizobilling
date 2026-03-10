@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $pageTitle ?? 'Dashboard' }} — {{ config('app.name') }}</title>
+    @php $companyName = \App\Models\Setting::get('company_name', config('app.name')); @endphp
+    <title>{{ $pageTitle ?? 'Dashboard' }} — {{ $companyName }}</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=ibm-plex-sans:400,500,600,700&display=swap" rel="stylesheet" />
     <script>
@@ -16,8 +17,14 @@
     })();
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if($themeCss = \App\Services\ThemeService::css())
+    <style>{!! $themeCss !!}</style>
+    @endif
 </head>
 <body class="font-sans antialiased bg-gray-100 dark:bg-gray-950 text-gray-800 dark:text-gray-200 min-h-screen">
+    {{-- Loading Bar --}}
+    <div id="loading-bar"></div>
+
     {{-- Top Navigation Bar --}}
     <nav class="bg-white dark:bg-gray-900 shadow-md relative z-20">
         <div class="max-w-[1200px] mx-auto px-4 sm:px-6">
@@ -26,9 +33,9 @@
                 <div class="flex items-center gap-6">
                     <a href="{{ auth()->check() ? route('dashboard') : route('store') }}" class="flex items-center gap-2 shrink-0">
                         <div class="w-6 h-6 rounded bg-cyan-600 flex items-center justify-center">
-                            <span class="text-white font-bold text-[11px]">M</span>
+                            <span class="text-white font-bold text-[11px]">{{ strtoupper(substr($companyName, 0, 1)) }}</span>
                         </div>
-                        <span class="font-semibold text-sm hidden sm:inline">MizoBilling</span>
+                        <span class="font-semibold text-sm hidden sm:inline">{{ $companyName }}</span>
                     </a>
                     <div class="hidden sm:flex items-center gap-1">
                         @auth
@@ -45,13 +52,13 @@
 
                 {{-- Right: User/Actions --}}
                 <div class="flex items-center gap-2">
-                    <button onclick="toggleTheme()" class="p-2 rounded text-gray-400 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" title="Toggle theme">
+                    <button onclick="toggleTheme()" class="p-2 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" title="Toggle theme">
                         <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
                         <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
                     </button>
                     @auth
                         @if(auth()->user()->is_admin)
-                            <a href="{{ route('admin.dashboard') }}" class="p-2 rounded text-gray-400 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" title="Admin">
+                            <a href="{{ route('admin.dashboard') }}" class="p-2 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" title="Admin">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                             </a>
                         @endif
@@ -61,7 +68,7 @@
                         </div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button class="p-2 rounded text-gray-400 dark:text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" title="Sign out">
+                            <button class="p-2 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" title="Sign out">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                             </button>
                         </form>
@@ -97,7 +104,7 @@
     </div>
 
     {{-- Main Content --}}
-    <main class="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <main class="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-10 page-content">
         @if(session('success'))
             <div class="mb-4 px-4 py-3 rounded border-l-4 border-green-500 bg-green-50 dark:bg-green-500/15 text-[13px] text-green-800 dark:text-green-200">{{ session('success') }}</div>
         @endif
@@ -114,7 +121,7 @@
 
     {{-- Footer --}}
     <footer class="max-w-[1200px] mx-auto px-4 sm:px-6 pb-6">
-        <p class="text-[11px] text-gray-400 dark:text-gray-500 text-center">&copy; {{ date('Y') }} {{ config('app.name') }}. Powered by MizoBilling.</p>
+        <p class="text-[11px] text-gray-400 dark:text-gray-500 text-center">&copy; {{ date('Y') }} {{ $companyName }}. Powered by MizoBilling.</p>
     </footer>
 
 <script>
@@ -122,6 +129,25 @@ function toggleTheme() {
     document.documentElement.classList.toggle('dark');
     localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
 }
+(function(){
+    var bar = document.getElementById('loading-bar');
+    document.addEventListener('click', function(e) {
+        var a = e.target.closest('a[href]');
+        if (a && !a.target && !a.getAttribute('href').startsWith('#') && !a.getAttribute('href').startsWith('javascript') && a.hostname === location.hostname) {
+            bar.className = '';
+            bar.offsetWidth;
+            bar.className = 'loading';
+        }
+    });
+    document.addEventListener('submit', function() {
+        bar.className = '';
+        bar.offsetWidth;
+        bar.className = 'loading';
+    });
+    window.addEventListener('pageshow', function() {
+        bar.className = 'done';
+    });
+})();
 </script>
 </body>
 </html>
