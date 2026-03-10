@@ -29,7 +29,7 @@
 
         <div class="min-h-screen flex flex-col justify-center items-center px-4 py-8">
             {{-- Heading above card — Pterodactyl style --}}
-            <h1 class="text-2xl font-bold mb-6 text-gray-900 dark:text-white">Login to Continue</h1>
+            <h1 class="text-2xl font-bold mb-6 text-gray-900 dark:text-white">{{ $heading ?? 'Login to Continue' }}</h1>
 
             {{-- Login Card --}}
             <div class="w-full sm:max-w-lg bg-white dark:bg-gray-700 rounded shadow-md overflow-hidden page-content">

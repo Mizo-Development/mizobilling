@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Coupon;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -30,6 +31,7 @@ class CouponController extends Controller
         $data['product_ids'] = $request->input('product_ids') ?: null;
 
         Coupon::create($data);
+        AuditLog::log('coupon.create', Coupon::latest()->first(), ['code' => $data['code']]);
         return redirect()->route('admin.coupons.index')->with('success', 'Coupon created.');
     }
 
@@ -48,11 +50,13 @@ class CouponController extends Controller
         $data['product_ids'] = $request->input('product_ids') ?: null;
 
         $coupon->update($data);
+        AuditLog::log('coupon.update', $coupon, ['code' => $data['code']]);
         return redirect()->route('admin.coupons.index')->with('success', 'Coupon updated.');
     }
 
     public function destroy(Coupon $coupon)
     {
+        AuditLog::log('coupon.delete', $coupon, ['code' => $coupon->code]);
         $coupon->delete();
         return redirect()->route('admin.coupons.index')->with('success', 'Coupon deleted.');
     }

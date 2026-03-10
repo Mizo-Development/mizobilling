@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Extensions\ExtensionManager;
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -32,6 +33,7 @@ class ServiceController extends Controller
     public function update(Request $request, Service $service)
     {
         $action = $request->input('action');
+        $oldStatus = $service->status;
         $ext = ExtensionManager::forProduct($service->product);
         $hasExt = $ext && $service->external_id;
 
@@ -77,6 +79,11 @@ class ServiceController extends Controller
             default:
                 return back()->with('error', 'Unknown action.');
         }
+
+        AuditLog::log("service.{$action}", $service, [
+            'old_status' => $oldStatus,
+            'new_status' => $service->status,
+        ]);
 
         return back()->with('success', $msg);
     }

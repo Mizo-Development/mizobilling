@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Extensions\ExtensionManager;
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Order;
@@ -92,6 +93,8 @@ class OrderController extends Controller
                 }
             }
 
+            AuditLog::log('order.provision', $order, ['service_id' => $service?->id]);
+
             return redirect()->route('admin.orders.index')->with('success', 'Order provisioned — service & invoice created.');
         }
 
@@ -100,11 +103,13 @@ class OrderController extends Controller
             if ($order->product->stock >= 0) {
                 $order->product->increment('stock');
             }
+            AuditLog::log('order.cancel', $order);
             return back()->with('success', 'Order cancelled.');
         }
 
         if ($action === 'fraud') {
             $order->update(['status' => 'fraud']);
+            AuditLog::log('order.fraud', $order);
             return back()->with('success', 'Order marked as fraud.');
         }
 

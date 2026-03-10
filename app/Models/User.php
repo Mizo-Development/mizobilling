@@ -14,11 +14,13 @@ class User extends Authenticatable
     protected $fillable = [
         'name', 'email', 'password', 'phone', 'company',
         'address', 'city', 'country', 'is_admin', 'balance',
+        'tfa_secret', 'tfa_enabled', 'tfa_backup_codes',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
+        'tfa_secret',
     ];
 
     protected function casts(): array
@@ -28,6 +30,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'balance' => 'decimal:2',
+            'tfa_enabled' => 'boolean',
+            'tfa_backup_codes' => 'array',
         ];
     }
 
@@ -44,5 +48,10 @@ class User extends Authenticatable
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);
+    }
+
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class);
     }
 }
